@@ -20,12 +20,16 @@
 ##################
 
 from urllib.parse import urlparse, parse_qs, unquote
+from secrets import token_bytes, compare_digest
+from hashlib import pbkdf2_hmac
 from functools import cache
 from http import cookies
+from html import escape
 import socketserver
 import http.server
 import sqlite3
 import base64
+import time
 import json
 import re
 
@@ -36,22 +40,72 @@ cursor.execute("""
 CREATE TABLE users(
     id INTEGER PRIMARY KEY,
     username TEXT,
+    description TEXT,
     password TEXT
 )
 """)
 
 cursor.executemany(
-    "INSERT INTO users(username,password) VALUES(?,?)",
+    "INSERT INTO users(username, description, password) VALUES(?, ?, ?)",
     [
-        ("%", "FLAG{sqlite_injection}"),
-        ("alice", "alice123"),
-        ("bob", "bob123"),
-        ("charlie", "charlie123"),
+        ("%", "You got the flag, congratulations!", "FLAG{sqlite_injection}"),
+        ("alice", "Alice account", "Alice123!"),
+        ("bob", "Bob account", "Bob987#"),
+        ("charlie", "Charlie account", "Charlie345@"),
+        ("root", "Target credentials for /challenge5.3", "3cbbd8ab7cad6f899e2b6697af278f2c9efc8015"),
     ]
 )
 
 db.commit()
 
+RC4_KEY = token_bytes(32)
+SESSION_DURATION = 3600
+PASSWORD_ITERATIONS = 200_000
+
+root_salt = token_bytes(16)
+root_password = token_bytes(32)
+USERS = {}
+USERS["root"] = (root_salt, pbkdf2_hmac("sha256", root_password, root_salt, PASSWORD_ITERATIONS))
+
+def rc4(key: bytes, data: bytes) -> bytes:
+    S = list(range(256))
+    j = 0
+    for i in range(256):
+        j = (j + S[i] + key[i % len(key)]) % 256
+        S[i], S[j] = S[j], S[i]
+    i = j = 0
+    output = bytearray()
+    for byte in data:
+        i = (i + 1) % 256
+        j = (j + S[i]) % 256
+        S[i], S[j] = S[j], S[i]
+        k = S[(S[i] + S[j]) % 256]
+        output.append(byte ^ k)
+    return bytes(output)
+
+def create_session(username):
+    timestamp = int(time.time()).to_bytes(4, "big")
+    plaintext = timestamp + username.encode("utf-8")
+    encrypted = rc4(RC4_KEY, plaintext)
+    return base64.urlsafe_b64encode(encrypted).decode()
+
+def read_session(token):
+    try:
+        encrypted = base64.urlsafe_b64decode(token)
+        plaintext = rc4(RC4_KEY, encrypted)
+        if len(plaintext) < 5:
+            return None
+        timestamp = int.from_bytes(plaintext[:4], "big")
+        if time.time() - timestamp > SESSION_DURATION:
+            return None
+        if timestamp > time.time() + 60:
+            return None
+        username = plaintext[4:].decode("utf-8")
+        if username not in USERS:
+            return None
+        return username
+    except:
+        return None
 
 def page(title, color, content):
     return f"""<!DOCTYPE html>
@@ -213,6 +267,7 @@ def page(title, color, content):
             <a href="/challenge5">Bruteforce</a>
             <a href="/challenge6">Sessions</a>
             <a href="/challenge7">Injections</a>
+            <a href="/challenge10">Dashboard</a>
             <a href="/demo1">Messagerie</a>
             <a href="/proxy-interface">Proxy</a>
         </nav>
@@ -309,9 +364,41 @@ HTML_CHALLENGE4_FAIL = page(
 ).encode("utf-8")
 
 HTML_CHALLENGE5_OK = page(
-    "Challenge 5",
+    "Challenge 5.1",
     "#00ff00",
-    "FLAG{basic_auth_bruteforce}"
+    """
+    <pre><code>FLAG{basic_auth_bruteforce}</code></pre><hr>
+    <form method="POST" action="/challenge5.1">
+        <label for="username">Username:</label><input name="username" type="text"><br><br>
+        <label for="password">Password:</label><input name="password" type="password"><br><br>
+        <input type="submit">
+    </form>
+    """
+).encode("utf-8")
+
+HTML_CHALLENGE5_1_OK = page(
+    "Challenge 5.2",
+    "#00ff00",
+    """
+    <pre><code>FLAG{bruteforce_credentials}</code></pre><hr>
+    <form method="POST" action="/challenge5.2">
+        <label for="username">Username:</label><input name="username" type="text"><br><br>
+        <label for="password">Password:</label><input name="password" type="password"><br><br>
+        <input type="submit">
+    </form>
+    """
+).encode("utf-8")
+
+HTML_CHALLENGE5_2_OK = page(
+    "Challenge 5.2",
+    "#00ff00",
+    "FLAG{bruteforce_timing_attack}"
+).encode("utf-8")
+
+HTML_CHALLENGE5_3_OK = page(
+    "Challenge 5.3",
+    "#00ff00",
+    "FLAG{bruteforce_custom_wordlist}"
 ).encode("utf-8")
 
 HTML_CHALLENGE5_FAIL = page(
@@ -320,11 +407,181 @@ HTML_CHALLENGE5_FAIL = page(
     "Authentication required"
 ).encode("utf-8")
 
+HTML_CHALLENGE5_1_USERNAME_FAIL = page(
+    "Challenge 5.1",
+    "red",
+    "Invalid username"
+).encode("utf-8")
+
+HTML_CHALLENGE5_1_PASSWORD_FAIL = page(
+    "Challenge 5.1",
+    "red",
+    "Invalid password"
+).encode("utf-8")
+
+HTML_CHALLENGE5_2_FAIL = page(
+    "Challenge 5.2",
+    "red",
+    "Invalid credentials"
+).encode("utf-8")
+
+HTML_CHALLENGE5_3_FAIL = page(
+    "Challenge 5.3",
+    "red",
+    "Invalid credentials"
+).encode("utf-8")
+
+HTML_CHALLENGE8_REGISTRATION_FAIL = page(
+    "Challenge 8",
+    "red",
+    "Invalid registration"
+).encode("utf-8")
+
+HTML_CHALLENGE8_USER_EXISTS = page(
+    "Challenge 8",
+    "red",
+    "Username already exists"
+).encode("utf-8")
+
+HTML_CHALLENGE8_ACCOUNT_CREATED = page(
+    "Challenge 8",
+    "#00ff00",
+    "Account successfully created. <a href='/challenge10'>Login</a>"
+).encode("utf-8")
+
+HTML_CHALLENGE8_CREDENTIALS_FAIL = page(
+    "Challenge 8",
+    "red",
+    "Invalid credentials"
+).encode("utf-8")
+
+HTML_CHALLENGE8_AUTH_REQUIRED = page(
+    "Challenge 8",
+    "red",
+    "Authentication required"
+).encode("utf-8")
+
+HTML_CHALLENGE8_SESSION_FAIL = page(
+    "Challenge 8",
+    "red",
+    "Invalid session"
+).encode("utf-8")
+
+HTML_CHALLENGE8_AUTH_SUCCESS = page(
+    "Challenge 8",
+    "#00ff00",
+    """<h2>Authentication successful</h2>
+        <p>Your session has been created.</p>
+        <a href="/challenge10/dashboard">Access dashboard</a>"""
+).encode("utf-8")
+
+HTML_CHALLENGE8_FLAG = page(
+    "Challenge 8",
+    "#00ff00",
+    "<h2>Welcome root!</h2><pre><code>FLAG{crypto_weakness}</code></pre>"
+).encode("utf-8")
+
+HTML_CHALLENGE8_LOGOUT = page(
+    "Challenge 8",
+    "#22d3ee",
+    "You have been logged out."
+).encode("utf-8")
+
+HTML_CHALLENGE8 = page(
+    "Challenge 8",
+    "#22d3ee",
+    """<h3>Register</h3>
+    <form action="/challenge10/register" method="POST">
+        <input name="username" placeholder="Username" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button type="submit">Register</button>
+    </form>
+
+    <hr>
+
+    <h3>Login</h3>
+    <form action="/challenge10/login" method="POST">
+        <input name="username" placeholder="Username" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+    </form>"""
+).encode("utf-8")
+
+HTML_FLAG1 = """<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Mini CTF</title>
+        <style>
+            body {
+                margin: 0;
+                background: linear-gradient(135deg, #0f172a, #1e293b);
+                color: white;
+                font-family: Arial, sans-serif;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+            }
+
+            .card {
+                text-align: center;
+                background: rgba(255,255,255,0.08);
+                padding: 40px;
+                border-radius: 15px;
+                backdrop-filter: blur(10px);
+                box-shadow: 0 0 20px rgba(0,0,0,.4);
+            }
+
+            h1 {
+                color: #38bdf8;
+            }
+
+            p {
+                color: #cbd5e1;
+            }
+
+            button {
+                margin-top: 20px;
+                padding: 10px 25px;
+                border: none;
+                border-radius: 8px;
+                background: #38bdf8;
+                color: white;
+                cursor: pointer;
+                font-size: 16px;
+            }
+
+            button:hover {
+                background: #0ea5e9;
+            }
+        </style>
+    </head>
+    <body>
+
+    <!--
+        Félicitations !
+        Tu as trouvé le flag.
+
+        FLAG{Inspecter_Le_Code_Source}
+    -->
+
+    <div class="card">
+        <h1>🔐 Mini CTF</h1>
+        <p>Le flag est caché quelque part sur cette page...</p>
+        <button onclick="alert('Tu cherches au bon endroit ? 😉')">
+            Chercher le flag
+        </button>
+    </div>
+
+    </body>
+</html>""".encode("utf-8")
+
 references = {
     "9": "FLAG{IDOR_simulation}"
 }
 
-id="9y9q6f"
 messages = [
     ("admin", "Bienvenue sur la messagerie interne.")
 ]
@@ -399,6 +656,50 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(HTML_CHALLENGE5_FAIL)
 
+    def challenge5_1_post(self):
+        length = int(self.headers.get("Content-Length", 0))
+        data = parse_qs(self.rfile.read(length).decode("utf-8"))
+        username = data.get("username", [""])[0]
+        password = data.get("password", [""])[0]
+        if username != "marie":
+            self.send_html(HTML_CHALLENGE5_1_USERNAME_FAIL)
+        elif password != "noodleboy":
+            self.send_html(HTML_CHALLENGE5_1_PASSWORD_FAIL)
+        else:
+            self.send_html(HTML_CHALLENGE5_1_OK)
+
+    def challenge5_2_post(self):
+        length = int(self.headers.get("Content-Length", 0))
+        data = parse_qs(self.rfile.read(length).decode("utf-8"))
+        username = data.get("username", [""])[0]
+        if username != "lucas":
+            self.send_html(HTML_CHALLENGE5_2_FAIL)
+            return
+        password = data.get("password", [""])[0]
+        if pbkdf2_hmac("sha256", password.encode(), b'SuperS4lT', 2000000).hex() != "673167a00cf1beffbb6a7e01ab9c464589d124789f506b6843fa38ac7213affb":
+            self.send_html(HTML_CHALLENGE5_2_FAIL)
+            return
+        self.send_html(HTML_CHALLENGE5_2_OK)
+
+    def challenge5_3(self):
+            self.send_html(page(
+            "Login page",
+            "#22d3ee","""<form method="POST" action="/challenge5.3">
+        <label for="username">Username:</label><input name="username" type="text"><br><br>
+        <label for="password">Password:</label><input name="password" type="password"><br><br>
+        <input type="submit">
+    </form>"""))
+
+    def challenge5_3_post(self):
+        length = int(self.headers.get("Content-Length", 0))
+        data = parse_qs(self.rfile.read(length).decode("utf-8"))
+        username = data.get("username", [""])[0]
+        password = data.get("password", [""])[0]
+        if username != "root" or password != "Root765~":
+            self.send_html(HTML_CHALLENGE5_3_FAIL)
+        else:
+            self.send_html(HTML_CHALLENGE5_3_OK)
+
     def challenge6_login(self):
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length).decode()
@@ -432,7 +733,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
 
         else:
-            self.content_length = None
+            self.content_length = 0
             self.send_response(403)
             self.end_headers()
 
@@ -559,6 +860,91 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         # self.send_html(html)
 
+    def challenge8_register(self):
+        length = int(self.headers.get("Content-Length", 0))
+        data = parse_qs(self.rfile.read(length).decode("utf-8"))
+        username = data.get("username", [""])[0]
+        password = data.get("password", [""])[0]
+        if not username or not password:
+            self.send_html(HTML_CHALLENGE8_REGISTRATION_FAIL)
+            return
+        if username in USERS:
+            self.send_html(HTML_CHALLENGE8_USER_EXISTS)
+            return
+        salt = token_bytes(16)
+        password_hash = pbkdf2_hmac("sha256", password.encode(), salt, PASSWORD_ITERATIONS)
+        USERS[username] = (salt, password_hash)
+        self.send_html(HTML_CHALLENGE8_ACCOUNT_CREATED)
+
+    def challenge8_login(self):
+        length = int(self.headers.get("Content-Length", 0))
+        data = parse_qs(self.rfile.read(length).decode("utf-8"))
+        username = data.get("username", [""])[0]
+        password = data.get("password", [""])[0]
+        account = USERS.get(username)
+        if account is None:
+            self.send_html(HTML_CHALLENGE8_CREDENTIALS_FAIL)
+            return
+        salt, expected_hash = account
+        password_hash = pbkdf2_hmac("sha256", password.encode(), salt, PASSWORD_ITERATIONS)
+        if not compare_digest(password_hash, expected_hash):
+            self.send_html(HTML_CHALLENGE8_CREDENTIALS_FAIL)
+            return
+        cookie = create_session(username)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Set-Cookie", f"session={cookie}; HttpOnly; SameSite=Lax; Path=/")
+        self.content_length = len(HTML_CHALLENGE8_AUTH_SUCCESS)
+        self.end_headers()
+        self.wfile.write(HTML_CHALLENGE8_AUTH_SUCCESS)
+
+    def challenge8_dashboard(self):
+        cookies = http.cookies.SimpleCookie()
+        cookies.load(self.headers.get("Cookie", ""))
+        if "session" not in cookies:
+            self.send_html(HTML_CHALLENGE8_AUTH_REQUIRED)
+            return
+        username = read_session(cookies["session"].value)
+        if username is None:
+            self.send_html(HTML_CHALLENGE8_SESSION_FAIL)
+            return
+        if username == "root":
+            self.send_html(HTML_CHALLENGE8_FLAG)
+            return
+        content = f"""<h2>Welcome {escape(username)}!</h2>
+        <p>You are authenticated as a regular user.</p><a href="/challenge10/logout">Logout</a>"""
+        self.send_html(page("Challenge 8", "#22d3ee", content))
+
+        r"""
+        >>> from base64 import b64decode
+        >>> b64decode(b'ObrRBck3z8I=')  # test session1
+        b'9\xba\xd1\x05\xc97\xcf\xc2'
+        >>> b64decode(b'ObrRUck3z8I=')  # test session2
+        b'9\xba\xd1Q\xc97\xcf\xc2'
+        >>> b64decode(b'ObrOmMk3z8KY8CuORW95IwAUqhsg') # testtestestestest session3
+        b'9\xba\xce\x98\xc97\xcf\xc2\x98\xf0+\x8eEoy#\x00\x14\xaa\x1b '
+        >>> [x ^ b'test'[i] for i, x in enumerate(b'\xc97\xcf\xc2')]
+        [189, 82, 188, 182]
+        >>> [x ^ _[i] for i, x in enumerate(b'root')]
+        [207, 61, 211, 194]
+        >>> bytes(_)
+        b'\xcf=\xd3\xc2'
+        >>> b'9\xba\xd1Q\xcf=\xd3\xc2'
+        b'9\xba\xd1Q\xcf=\xd3\xc2'
+        >>> from base64 import b64encode
+        >>> b64encode(_)
+        b'ObrRUc8908I='
+        >>>
+        """
+
+    def challenge8_logout(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Set-Cookie", "session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0")
+        self.content_length = len(HTML_CHALLENGE8_LOGOUT)
+        self.end_headers()
+        self.wfile.write(HTML_CHALLENGE8_LOGOUT)
+
     def demo1(self):
         self.send_html(page(
             "Messagerie interne",
@@ -662,7 +1048,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
-        if path == "/challenge1":
+        if path == "/flag1":
+            self.send_html(HTML_FLAG1)
+        elif path == "/challenge1":
             self.challenge1()
         elif path == "/challenge2":
             self.challenge2()
@@ -670,16 +1058,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.challenge3()
         elif path == "/challenge5":
             self.challenge5()
+        elif path == "/challenge5.3":
+            self.challenge5_3()
         elif path == "/challenge6":
             self.challenge6()
         elif path == "/challenge6/home":
             self.challenge6_home()
         elif path == "/challenge7":
             self.challenge7()
+        elif path == "/challenge10":
+            self.send_html(HTML_CHALLENGE8)
+        elif path == "/challenge10/dashboard":
+            self.challenge8_dashboard()
+        elif path == "/challenge10/logout":
+            self.challenge8_logout()
         elif path == "/proxy-interface":
             self.proxy_interface()
         elif path.startswith("/challenge"):
-            self.send_html(f"<html><head></head><body><h1>{references.get(path[10:], "NOT A FLAG")}</h1></body></html>")
+            self.send_html(f"<html><head></head><body><h1>{references.get(path[10:], 'NOT A FLAG')}</h1></body></html>")
         elif path == "/demo1":
             self.demo1()
         elif path == "/demo1/messages":
@@ -804,10 +1200,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path == "/challenge6/login":
+        if path == "/challenge5.1":
+            self.challenge5_1_post()
+        elif path == "/challenge5.2":
+            self.challenge5_2_post()
+        elif path == "/challenge5.3":
+            self.challenge5_3_post()
+        elif path == "/challenge6/login":
             self.challenge6_login()
         elif path == "/challenge7":
             self.challenge7_post()
+        elif path == "/challenge10/register":
+            self.challenge8_register()
+        elif path == "/challenge10/login":
+            self.challenge8_login()
         elif path == "/demo1/login":
             self.demo1_login()
         elif path == "/demo1/send":

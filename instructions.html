@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travaux pratiques — Web Security Lab</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #080d18;
+  --panel: #101a2b;
+  --panel2: #142238;
+  --cyan: #43e8dc;
+  --blue: #5799ff;
+  --purple: #a78bfa;
+  --text: #e8f0fc;
+  --muted: #91a3bc;
+  --border: #263b55;
+  --code: #081321;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 10% 0%, #142b49 0, transparent 38%),
+    radial-gradient(ellipse at 100% 40%, #171638 0, transparent 35%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.container {
+  width: min(900px, calc(100% - 40px));
+  margin: 0 auto;
+  padding-bottom: 70px;
+}
+
+header {
+  padding: 55px 0 38px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.eyebrow {
+  color: var(--cyan);
+  font-family: 'DM Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: 11px;
+  margin-bottom: 18px;
+}
+
+h1 {
+  font-size: clamp(34px, 6vw, 54px);
+  line-height: 1.1;
+  letter-spacing: -2px;
+  margin: 0;
+  font-weight: 800;
+}
+
+h1 span {
+  color: var(--cyan);
+}
+
+.subtitle {
+  color: var(--muted);
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.header-line {
+  width: 65px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+  margin-top: 27px;
+  border-radius: 5px;
+}
+
+.header-meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+
+.chip {
+  border: 1px solid var(--border);
+  background: #111d30;
+  border-radius: 5px;
+  padding: 6px 11px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: .5px;
+}
+
+.chip span { color: var(--cyan); }
+
+.section-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--cyan);
+  text-transform: uppercase;
+  margin: 40px 0 18px;
+}
+
+.exercise {
+  position: relative;
+  background: linear-gradient(135deg, rgba(18,31,51,.97), rgba(12,22,38,.97));
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 25px 29px;
+  margin: 15px 0;
+  overflow: hidden;
+  break-inside: avoid;
+}
+
+.exercise::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--cyan), var(--blue));
+}
+
+.exercise:nth-of-type(3n)::before {
+  background: linear-gradient(180deg, var(--purple), var(--blue));
+}
+
+.exercise-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 17px;
+}
+
+.number {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--cyan);
+  background: rgba(67,232,220,.08);
+  border: 1px solid rgba(67,232,220,.25);
+  border-radius: 6px;
+  padding: 7px 10px;
+  flex-shrink: 0;
+}
+
+h2 {
+  font-size: 18px;
+  letter-spacing: -.4px;
+  margin: 0;
+  font-weight: 700;
+}
+
+p { margin: 9px 0; }
+
+ol {
+  padding-left: 22px;
+  margin: 10px 0;
+}
+
+li {
+  padding-left: 5px;
+  margin: 7px 0;
+}
+
+li::marker {
+  color: var(--cyan);
+  font-family: 'DM Mono', monospace;
+}
+
+strong { color: #fff; }
+
+em { color: var(--purple); }
+
+code {
+  font-family: 'DM Mono', monospace;
+  font-size: .91em;
+  color: var(--cyan);
+  background: rgba(67,232,220,.08);
+  border: 1px solid rgba(67,232,220,.13);
+  border-radius: 4px;
+  padding: 2px 5px;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  background: var(--code);
+  border: 1px solid #263c57;
+  border-radius: 7px;
+  padding: 20px;
+  overflow-x: auto;
+  margin: 18px 0;
+  line-height: 1.65;
+  font-size: 11px;
+  color: #c4d8ef;
+  font-family: 'DM Mono', monospace;
+  white-space: pre;
+}
+
+pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+blockquote {
+  margin: 17px 0 5px;
+  padding: 12px 16px;
+  border-left: 2px solid var(--purple);
+  background: rgba(167,139,250,.07);
+  color: #c5c2df;
+  border-radius: 0 5px 5px 0;
+}
+
+a {
+  color: var(--cyan);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(67,232,220,.5);
+}
+
+a:hover { color: white; }
+
+.url {
+  font-family: 'DM Mono', monospace;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  margin-top: 45px;
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 600px) {
+  .container { width: calc(100% - 24px); }
+  header { padding-top: 35px; }
+  .exercise { padding: 20px 18px; }
+  pre { font-size: 10px; }
+  footer { flex-direction: column; }
+}
+
+@page {
+  size: A4;
+  margin: 17mm 16mm 17mm;
+}
+
+@media print {
+  :root {
+    --text: #17263a;
+    --muted: #53657b;
+    --border: #d5dfeb;
+    --cyan: #087f82;
+    --blue: #3269b5;
+    --purple: #7552b8;
+    --code: #f0f4f9;
+  }
+
+  body {
+    background: white !important;
+    color: #17263a;
+    font-size: 10.5pt;
+    line-height: 1.6;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .container {
+    width: 100%;
+    padding: 0;
+  }
+
+  header {
+    padding: 10px 0 25px;
+    border-bottom: 2px solid #087f82;
+  }
+
+  h1 { font-size: 35pt; color: #13243b; }
+
+  h1 span { color: #087f82; }
+
+  .subtitle { color: #53657b; }
+
+  .chip {
+    background: #f1f5fa;
+    color: #53657b;
+    border-color: #d5dfeb;
+  }
+
+  .exercise {
+    background: #f8fafc !important;
+    border: 1px solid #d5dfeb;
+    padding: 17px 20px;
+    margin: 12px 0;
+    box-shadow: none;
+    break-inside: auto;
+  }
+
+  .exercise-heading,
+  h2,
+  blockquote {
+    break-after: avoid;
+  }
+
+  .number {
+    background: #e5f6f5;
+    color: #087f82;
+    border-color: #b6e6e3;
+  }
+
+  h2, strong { color: #17263a; }
+
+  code {
+    color: #087f82;
+    background: #eaf4f5;
+    border-color: #d2e9e8;
+  }
+
+  pre {
+    background: #edf2f8 !important;
+    color: #23364f;
+    border-color: #cbd7e5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 8pt;
+    break-inside: auto;
+  }
+
+  blockquote {
+    background: #f1effa;
+    color: #51476f;
+  }
+
+  a {
+    color: #087f82;
+    overflow-wrap: anywhere;
+  }
+
+  .section-title { color: #087f82; }
+
+  footer {
+    color: #64748b;
+    border-color: #d5dfeb;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="eyebrow">// CYBERSECURITY • PRACTICAL LAB</div>
+  <h1>Web <span>Security</span><br>Lab.</h1>
+  <div class="subtitle">Challenges — Fonctionnement et sécurité du Web</div>
+  <div class="header-line"></div>
+  <div class="header-meta">
+    <div class="chip"><span>13</span> CHALLENGES</div>
+    <div class="chip"><span>HTTP</span> PROTOCOL</div>
+    <div class="chip"><span>WEB</span> SECURITY</div>
+    <div class="chip">LAB SESSION</div>
+  </div>
+</header>
+
+<div class="section-title">// Understanding the Web — 01 to 07</div>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">01</span>
+    <h2>Challenge 1</h2>
+  </div>
+  <ol>
+    <li>Ouvrir le site suivant: <a href="http://127.0.0.1:8080/flag1">flag1</a></li>
+    <li>Rechercher le <strong>flag</strong> caché dans le code source de la page.</li>
+  </ol>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">02</span>
+    <h2>Challenge 2</h2>
+  </div>
+  <ol>
+    <li>Ouvrez les outils de développement puis sélectionnez l'onglet <strong>Console</strong>.</li>
+    <li>Exécutez la <em>commande</em> suivante: <code>alert(atob("RkxBR3tKYVZhU2NSaVB0X0lTX0lOQ1JFRElCTEUhfQ=="));</code></li>
+  </ol>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">03</span>
+    <h2>Challenge 3</h2>
+  </div>
+  <p>Dans ce challenge, vous allez créer une page Web simple et observer que le contenu affiché n'est pas forcément écrit directement dans le fichier HTML.</p>
+  <ol>
+    <li>Ouvrez votre éditeur de texte.</li>
+    <li>Créez un fichier nommé <code>index.html</code>.</li>
+    <li>Copiez-collez le code suivant:</li>
+  </ol>
+
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Challenge HTML&lt;/title&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;h1&gt;Challenge 3&lt;/h1&gt;
+
+&lt;div id="flag"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+const codes = [70, 76, 65, 71, 123, 72, 84, 77, 76, 95, 73, 83, 95, 73, 78, 84, 69, 82, 80, 82, 69, 84, 69, 68, 125];
+let flag = "";
+for (const c of codes) {
+    flag += String.fromCharCode(c);
+}
+document.getElementById("flag").textContent = flag;
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+  <ol start="4">
+    <li>Enregistrez le fichier.</li>
+    <li>Ouvrez-le dans votre navigateur.</li>
+  </ol>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">04</span>
+    <h2>Challenge 4</h2>
+  </div>
+  <p>Ouvrez le chemin (<em>path</em>) <code>/challenge1</code> sur le nom d'hôte (<em>hostname</em>) <code>localhost</code> avec le port <code>8000</code>.</p>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">05</span>
+    <h2>Challenge 5</h2>
+  </div>
+  <p>Votre ami vous a fourni une URL avec authentification pour accéder à une donnée secrète. Malheureusement il a dû se tromper dans l'URL car les données d'authentification ne semblent pas arriver jusqu'au serveur... En comprenant le fonctionnement du protocole HTTP et l'interprétation de l'URL corrigez l'erreur.</p>
+  <blockquote>L'identifiant et le mot de passe sont corrects, le chemin, le protocole ainsi que le nom du serveur et le port sont également corrects.</blockquote>
+  <p>Voici l'URL: <span class="url">http://localhost:8080/#admin:pass</span></p>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">06</span>
+    <h2>Challenge 6</h2>
+  </div>
+  <p>Cette fois le flag n'est plus caché dans la page HTML, cette fois il est dans la communication HTTP, serez-vous capable de le retrouver ?</p>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">07</span>
+    <h2>Challenge 7</h2>
+  </div>
+  <p>Et lorsque le serveur HTTP est non conforme ? Serez-vous capable de requêter le serveur sur la page <code>/challenge4</code> avec la méthode <code>FLAG</code> et le <em>Host</em> à <code>flag.local</code> ?</p>
+</section>
+
+<div class="section-title">// First Exploits — 08 to 10</div>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">08</span>
+    <h2>Challenge 8</h2>
+  </div>
+  <p>Trouvez le mot de passe de l'utilisateur <code>admin</code> du <code>/challenge5</code>.</p>
+  <p>Après le premier niveau, vous pouvez continuer le challenge avec les niveaux suivants.</p>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">09</span>
+    <h2>Challenge 9</h2>
+  </div>
+  <ol>
+    <li>Authentifiez-vous sur le <code>/challenge6</code> avec <code>admin</code> et <code>pass</code>.</li>
+    <li>Injectez une balise <code>script</code> dans la page HTML <code>home</code>.</li>
+  </ol>
+  <blockquote>Comment le serveur peut-il bien connaître votre nom d'utilisateur alors que vous n'envoyez plus les données d'authentification ?</blockquote>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">10</span>
+    <h2>Challenge 10</h2>
+  </div>
+  <p>Dans le <code>/challenge7</code>, trouvez le mot de passe de l'utilisateur caché.</p>
+  <blockquote>Vous pourrez trouver facilement un nouveau niveau pour le challenge 5.</blockquote>
+</section>
+
+<div class="section-title">// Advanced Web Attacks — 11 to 12</div>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">11</span>
+    <h2>Challenge 11</h2>
+  </div>
+  <p>Exploitez les XSS dans les pages d'erreur 404 en GET et en POST. Dans un premier temps cherchez la vulnérabilité et dans un deuxième temps trouvez comment les exploiter.</p>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">12</span>
+    <h2>Challenge 12</h2>
+  </div>
+  <p>Sur la page <code>/challenge7</code> vous avez trouvé des injections, êtes-vous sûr de les avoir toutes trouvées ? Et êtes-vous sûr de les avoir exploitées ? Vous aurez besoin d'utiliser le proxy.</p>
+  <blockquote>L'exploit n'est pas très stable vous aurez probablement besoin de redémarrer le service.</blockquote>
+</section>
+
+<div class="section-title">// For Fun — 13</div>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">13</span>
+    <h2>Challenge 13</h2>
+  </div>
+  <p>Sur la page du tableau de bord (<em>dashboard</em>), arriverez-vous à être <code>root</code> ?</p>
+</section>
+
+<footer>
+  <span>WEB SECURITY LAB</span>
+  <span>END OF CHALLENGES // 13</span>
+</footer>
+
+</div>
+</body>
+</html>
