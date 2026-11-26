@@ -1712,6 +1712,10 @@ Dans certains cas, les composants ne sont pas vulnérables, mais leur utilisatio
 
 > Une élévation de privilèges est possible sur le dashboard, prenez le contrôle du compte `root` de l'application web.
 
+Surface d’attaque non exhaustive d’une application web (représentation simplifiée et minimale):
+
+![Architecture Web](WebArchitecture.svg)
+
 ## Conclusion
 
 Il est important de vérifier le format des données fournies par l'utilisateur et de les encoder pour éviter les injections. Pour sécuriser une application, un grand nombre d'autres paramètres doivent être pris en compte.
