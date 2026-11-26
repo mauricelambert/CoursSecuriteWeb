@@ -1716,17 +1716,6 @@ Surface d’attaque non exhaustive d’une application web (représentation simp
 
 ![Architecture Web](WebArchitecture.svg)
 
-## Conclusion
-
-Il est important de vérifier le format des données fournies par l'utilisateur et de les encoder pour éviter les injections. Pour sécuriser une application, un grand nombre d'autres paramètres doivent être pris en compte.
-
-Quelques exemples:
-
- - définir correctement les droits d'accès;
- - protéger les formulaires contre les requêtes non autorisées;
- - vérifier l'origine des requêtes.
- - **TODO**
-
 ---
 
 # 10. Méthodologie des tests d'intrusion
