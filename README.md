@@ -68,6 +68,31 @@ Le Web repose sur plusieurs couches techniques:
 | Internet | Acheminement des paquets (IP) et transport (TCP dans ce TP) |
 | Web      | Échange de ressources via le protocole HTTP(S)              |
 
+### Mots clés
+
+**Internet**: un réseau informatique mondial constitué de nombreux réseaux interconnectés. Il permet à des ordinateurs, des serveurs, des téléphones et d'autres équipements de communiquer entre eux, même lorsqu'ils sont situés dans des pays différents.
+
+IP (Internet Protocol) permet notamment d'identifier les équipements à l'aide d'adresses IP et d'acheminer les paquets de données à travers les différents réseaux. TCP (Transmission Control Protocol) permet, quant à lui, d'établir une communication fiable entre deux applications.
+
+Internet constitue donc une infrastructure de communication sur laquelle reposent de nombreux services, par exemple:
+
+ - Le Web (HTTP/HTTPS).
+ - Le courrier électronique (SMTP, IMAP, POP3).
+ - Le transfert de fichiers (FTP).
+ - ...
+
+**Hypertexte (HyperText)**: un document dont le contenu n'est pas nécessairement destiné à être consulté de manière linéaire.
+
+Contrairement à un document classique que l'on lit généralement du début à la fin, un hypertexte permet de naviguer entre différentes informations en suivant des références intégrées directement dans son contenu.
+
+Ces références peuvent pointer vers une autre partie du même document ou vers un document complètement différent.
+
+Le principe de l'hypertexte permet ainsi de créer un ensemble de documents interconnectés, dans lequel chaque lecteur peut choisir son propre parcours de consultation.
+
+**Liens hypertextes (HyperText Links)**: un élément d'un document qui permet d'accéder à une autre ressource ou à une autre partie du document.
+
+Il est généralement représenté visuellement par un texte, une image ou un autre élément interactif sur lequel l'utilisateur peut cliquer.
+
 ## 3.1 Le fonctionnement d'une application Web
 
 Une application Web repose généralement sur deux composants principaux:
@@ -235,7 +260,8 @@ Prenons l'exemple d'une application permettant à chaque utilisateur de consulte
 
 Le navigateur peut envoyer une requête demandant les informations d'un utilisateur. Le serveur doit vérifier que l'utilisateur connecté est autorisé à consulter ce profil.
 
-Il ne suffit pas de masquer les profils des autres utilisateurs dans l'interface: un utilisateur pourrait modifier directement la requête HTTP envoyée au serveur.
+Il ne suffit pas de masquer les profils des autres utilisateurs dans l'interface car un utilisateur peut modifier son interface à volonté et pourrait afficher tous les profils envoyés par le serveur.
+Un utilisateur pourrait également modifier la requête HTTP envoyée au serveur, il est donc nécessaire d'identifier l'utilisateur plutôt que de valider le contenu d'une requête proposée à un seul utilisateur.
 
 > Une requête HTTP, c'est avant tout des données, elles sont structurées pour suivre les règles du protocole. Vous pouvez modifier TOUTE la requête, faire en sorte qu'elle ne respecte pas le protocole, car c'est vous qui choisissez ce que vous envoyez.
 >> Le navigateur crée pour vous ces données dans la bonne structure. Vous pouvez utiliser n'importe quel `socket` TCP pour envoyer les données que vous souhaitez.
@@ -322,6 +348,8 @@ Une URL est composée de plusieurs éléments:
 https://www.exemple.fr:443/images/logo.png?version=2#presentation
 └─┬─┘  └──────┬──────┘ └┬┘ └──────┬──────┘ └───┬───┘ └─────┬─────┘
 protocole   domaine   port      chemin     paramètres   fragment
+       └────────┬────────┘
+               Hôte
 ```
 
 ### Le protocole
@@ -1675,6 +1703,14 @@ L'exercice 7 n'a pas cette "*mauvaise configuration*", pourtant une vulnérabili
 ## 9.9 Mauvaises configurations
 
 **TODO** -> Apache directory listing (.htaccess) -> faire un exercice.
+
+## 9.10 Chaîne d'approvisionnement, algorithmes, outils et plugins
+
+Tout ce que vous utilisez dans une application web ou pour faire fonctionner l'application web peut être vulnérable: frameworks, librairies, serveur web, système d'exploitation, algorithmes de hachage et de chiffrement, langage de programmation et même les moyens de déploiement peuvent rendre l'application vulnérable.
+
+Dans certains cas, les composants ne sont pas vulnérables, mais leur utilisation rend l'application vulnérable.
+
+> Une élévation de privilèges est possible sur le dashboard, prenez le contrôle du compte `root` de l'application web.
 
 ## Conclusion
 
