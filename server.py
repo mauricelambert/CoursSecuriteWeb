@@ -22,6 +22,7 @@
 from urllib.parse import urlparse, parse_qs, unquote
 from secrets import token_bytes, compare_digest
 from hashlib import pbkdf2_hmac
+from collections import Counter
 from functools import cache
 from http import cookies
 from html import escape
@@ -106,6 +107,9 @@ def read_session(token):
         return username
     except:
         return None
+
+def verify_totp(username, totp):
+    return False
 
 def page(title, color, content):
     return f"""<!DOCTYPE html>
@@ -259,7 +263,7 @@ def page(title, color, content):
 </head>
 <body>
     <header>
-        <div class="brand"><span>◆</span> WEB SECURITY LAB</div>
+        <div class="brand"><span>â—†</span> WEB SECURITY LAB</div>
         <nav>
             <a href="/">Accueil</a>
             <a href="/challenge2">URL</a>
@@ -274,7 +278,7 @@ def page(title, color, content):
     </header>
 
     <main>
-        <div class="eyebrow">Laboratoire pédagogique</div>
+        <div class="eyebrow">Laboratoire pÃ©dagogique</div>
         <h1>{title}</h1>
         <section class="content">
             {content}
@@ -282,7 +286,7 @@ def page(title, color, content):
     </main>
 
     <footer>
-        WEB SECURITY LAB · Environnement de test
+        WEB SECURITY LAB Â· Environnement de test
     </footer>
 </body>
 </html>"""
@@ -475,6 +479,14 @@ HTML_CHALLENGE8_AUTH_SUCCESS = page(
         <a href="/challenge10/dashboard">Access dashboard</a>"""
 ).encode("utf-8")
 
+HTML_CHALLENGE8_AUTH_ROOT = page(
+    "Challenge 8",
+    "#00ff00",
+    """<h2>Root - Full account takeover</h2>
+        <pre><code>FLAG{R4C3_CONDITI0N}</code></pre>
+        <a href="/challenge10/dashboard">Access dashboard</a>"""
+).encode("utf-8")
+
 HTML_CHALLENGE8_FLAG = page(
     "Challenge 8",
     "#00ff00",
@@ -504,8 +516,37 @@ HTML_CHALLENGE8 = page(
         <input name="username" placeholder="Username" required>
         <input name="password" type="password" placeholder="Password" required>
         <button type="submit">Login</button>
-    </form>"""
+    </form>
+
+    <hr>
+
+    <h3>Reset password</h3>
+    <a href="/challenge10/reset">To change your password, click here</a>"""
 ).encode("utf-8")
+
+HTML_CHALLENGE8_RESET_SUCCESS = page(
+    "Challenge 8",
+    "#00ff00",
+    "Password successfully reset."
+).encode("utf-8")
+
+HTML_CHALLENGE8_RESET_FAIL = page(
+    "Challenge 8",
+    "red",
+    "Password reset failed."
+).encode("utf-8")
+
+HTML_CHALLENGE8_RESET = page(
+    "Challenge 8 - Password Reset",
+    "#22d3ee",
+    """<h2>Password reset</h2>
+        <form action="/challenge10/reset" method="POST">
+            <input name="username" type="text" placeholder="username">
+            <input name="current_password" type="password" placeholder="Current password">
+            <input name="totp" type="text" placeholder="TOTP code"><br><br>
+            <input name="new_password" type="password" placeholder="New password" required><br><br>
+            <button type="submit">Reset password</button>
+        </form>""").encode('utf-8')
 
 HTML_FLAG1 = """<!DOCTYPE html>
 <html lang="fr">
@@ -561,16 +602,16 @@ HTML_FLAG1 = """<!DOCTYPE html>
     <body>
 
     <!--
-        Félicitations !
-        Tu as trouvé le flag.
+        FÃ©licitations !
+        Tu as trouvÃ© le flag.
 
         FLAG{Inspecter_Le_Code_Source}
     -->
 
     <div class="card">
-        <h1>🔐 Mini CTF</h1>
-        <p>Le flag est caché quelque part sur cette page...</p>
-        <button onclick="alert('Tu cherches au bon endroit ? 😉')">
+        <h1>ðŸ” Mini CTF</h1>
+        <p>Le flag est cachÃ© quelque part sur cette page...</p>
+        <button onclick="alert('Tu cherches au bon endroit ? ðŸ˜‰')">
             Chercher le flag
         </button>
     </div>
@@ -591,6 +632,7 @@ sessions = {}
 
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    reset_counter = Counter()
 
     def end_headers(self):
         if self.content_length is not None:
@@ -742,7 +784,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "Espace membre",
             "#22d3ee",
             """
-            <p>Connectez-vous pour accéder à votre espace personnel.</p>
+            <p>Connectez-vous pour accÃ©der Ã  votre espace personnel.</p>
 
             <form method="POST" action="/challenge6/login">
                 <label for="username">Nom d'utilisateur</label><br>
@@ -755,7 +797,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                        placeholder="Votre mot de passe" required>
                 <br><br>
 
-                <button type="submit">Se connecter →</button>
+                <button type="submit">Se connecter â†’</button>
             </form>
             """
         ))
@@ -786,7 +828,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         html = f"<h1>Welcome {username}</h1>"
         if "<script>" in html.lower():
             html += "<hr><b>FLAG{xss_cookie_tampering}</b>"
-        html += "<p><a href='/'>Retour à l'accueil</a></p>"
+        html += "<p><a href='/'>Retour Ã  l'accueil</a></p>"
         self.send_html(page("Mon espace", "#22d3ee", html))
 
     def challenge7_post(self):
@@ -826,7 +868,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         <p>Recherchez un utilisateur dans l'annuaire interne.</p>
 
         <form method="POST" action="/challenge7">
-            <label for="name">Nom à rechercher</label><br>
+            <label for="name">Nom Ã  rechercher</label><br>
             <input id="name" name="name" value="alice"
                    placeholder="Rechercher un utilisateur" required>
             <button type="submit">Rechercher</button>
@@ -894,9 +936,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Set-Cookie", f"session={cookie}; HttpOnly; SameSite=Lax; Path=/")
-        self.content_length = len(HTML_CHALLENGE8_AUTH_SUCCESS)
+        self.content_length = len(HTML_CHALLENGE8_AUTH_ROOT if username == "root" else HTML_CHALLENGE8_AUTH_SUCCESS)
         self.end_headers()
-        self.wfile.write(HTML_CHALLENGE8_AUTH_SUCCESS)
+        self.wfile.write(HTML_CHALLENGE8_AUTH_ROOT if username == "root" else HTML_CHALLENGE8_AUTH_SUCCESS)
 
     def challenge8_dashboard(self):
         cookies = http.cookies.SimpleCookie()
@@ -945,12 +987,47 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(HTML_CHALLENGE8_LOGOUT)
 
+    def challenge8_reset_password(self):
+        cookies = http.cookies.SimpleCookie()
+        cookies.load(self.headers.get("Cookie", ""))
+        length = int(self.headers.get("Content-Length", 0))
+        data = parse_qs(self.rfile.read(length).decode("utf-8"))
+        username = data.get("username", [""])[0]
+        current_password = data.get("current_password", [""])[0]
+        totp = data.get("totp", [""])[0]
+        new_password = data.get("new_password", [""])[0]
+        if "session" in cookies:
+            session_username = read_session(cookies["session"].value)
+            if session_username is not None:
+                account = USERS.get(session_username)
+                if account is not None and username == session_username:
+                    self.reset_counter[username] += 1
+        account = USERS.get(username)
+        if account is None:
+            self.send_html(HTML_CHALLENGE8_RESET_FAIL)
+            return
+        salt, expected_hash = account
+        if current_password:
+            password_hash = pbkdf2_hmac("sha256", current_password.encode(), salt, PASSWORD_ITERATIONS)
+            if compare_digest(password_hash, expected_hash):
+                self.reset_counter[username] += 1
+        if totp and verify_totp(username, totp):
+            self.reset_counter[username] += 1
+        if new_password and self.reset_counter[username] >= 2:
+            new_salt = token_bytes(16)
+            new_hash = pbkdf2_hmac("sha256", new_password.encode(), new_salt, PASSWORD_ITERATIONS)
+            USERS[username] = (new_salt, new_hash)
+            self.send_html(HTML_CHALLENGE8_RESET_SUCCESS)
+        else:
+            self.send_html(HTML_CHALLENGE8_RESET_FAIL)
+        self.reset_counter[username] = 0
+
     def demo1(self):
         self.send_html(page(
             "Messagerie interne",
             "#a78bfa",
             """
-            <p>Identifiez-vous pour accéder à la messagerie.</p>
+            <p>Identifiez-vous pour accÃ©der Ã  la messagerie.</p>
 
             <form method="POST" action="/demo1/login">
                 <label for="username">Nom d'utilisateur</label><br>
@@ -958,7 +1035,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                        placeholder="Votre nom" required>
                 <br><br>
 
-                <button type="submit">Accéder à la messagerie →</button>
+                <button type="submit">AccÃ©der Ã  la messagerie â†’</button>
             </form>
             """
         ))
@@ -966,7 +1043,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     # <html>
     # <body style="font-family: monospace">
 
-    # <h1>Démonstration 1 - CSRF</h1>
+    # <h1>DÃ©monstration 1 - CSRF</h1>
 
     # <form method="POST" action="/demo1/login">
     #     Nom utilisateur :
@@ -1024,7 +1101,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     </form>
 
     <hr>
-    Utilisateur connecté :
+    Utilisateur connectÃ© :
     {user}
     """
 
@@ -1072,6 +1149,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.challenge8_dashboard()
         elif path == "/challenge10/logout":
             self.challenge8_logout()
+        elif path == "/challenge10/reset":
+            self.send_html(HTML_CHALLENGE8_RESET)
         elif path == "/proxy-interface":
             self.proxy_interface()
         elif path.startswith("/challenge"):
@@ -1133,7 +1212,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             }
         </style>
 
-        <p>Interface de test des requêtes POST via le proxy HTTP.</p>
+        <p>Interface de test des requÃªtes POST via le proxy HTTP.</p>
 
         <div class="forms">
 
@@ -1160,7 +1239,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 <p>Rechercher un compte dans l'annuaire.</p>
                 <form method="POST"
                       action="http://localhost:8000/proxy?path=%2Fchallenge7">
-                    <label>Nom à rechercher</label>
+                    <label>Nom Ã  rechercher</label>
                     <input name="name" value="alice" required>
 
                     <button type="submit">Rechercher</button>
@@ -1170,7 +1249,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             <section class="form-card">
                 <span class="method">POST /demo1/login</span>
                 <h2>Connexion messagerie</h2>
-                <p>Accéder à la messagerie interne.</p>
+                <p>AccÃ©der Ã  la messagerie interne.</p>
                 <form method="POST"
                       action="http://localhost:8000/proxy?path=%2Fdemo1%2Flogin">
                     <label>Nom d'utilisateur</label>
@@ -1214,6 +1293,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.challenge8_register()
         elif path == "/challenge10/login":
             self.challenge8_login()
+        elif path == "/challenge10/reset":
+            self.challenge8_reset_password()
         elif path == "/demo1/login":
             self.demo1_login()
         elif path == "/demo1/send":
@@ -1255,12 +1336,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_error(404, "Challenge not found")
 
 
+class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
 if __name__ == "__main__":
     setattr(Handler, "do_GET", Handler.do_GET)
     setattr(Handler, "do_FLAG", Handler.do_FLAG)
     setattr(Handler, "do_POST", Handler.do_POST)
-    serveur = socketserver.TCPServer(("localhost", 8080), Handler)
+    # server = socketserver.TCPServer(("localhost", 8080), Handler)
+    server = ThreadingHTTPServer(("localhost", 8080), Handler)
     try:
-        serveur.serve_forever()
+        server.serve_forever()
     except KeyboardInterrupt:
-        serveur.server_close()
+        server.server_close()
