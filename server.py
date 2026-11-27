@@ -263,7 +263,7 @@ def page(title, color, content):
 </head>
 <body>
     <header>
-        <div class="brand"><span>â—†</span> WEB SECURITY LAB</div>
+        <div class="brand"><span>◆</span> WEB SECURITY LAB</div>
         <nav>
             <a href="/">Accueil</a>
             <a href="/challenge2">URL</a>
@@ -278,7 +278,7 @@ def page(title, color, content):
     </header>
 
     <main>
-        <div class="eyebrow">Laboratoire pÃ©dagogique</div>
+        <div class="eyebrow">Laboratoire pédagogique</div>
         <h1>{title}</h1>
         <section class="content">
             {content}
@@ -286,7 +286,7 @@ def page(title, color, content):
     </main>
 
     <footer>
-        WEB SECURITY LAB Â· Environnement de test
+        WEB SECURITY LAB · Environnement de test
     </footer>
 </body>
 </html>"""
@@ -602,16 +602,16 @@ HTML_FLAG1 = """<!DOCTYPE html>
     <body>
 
     <!--
-        FÃ©licitations !
-        Tu as trouvÃ© le flag.
+        Félicitations !
+        Tu as trouvé le flag.
 
         FLAG{Inspecter_Le_Code_Source}
     -->
 
     <div class="card">
-        <h1>ðŸ” Mini CTF</h1>
-        <p>Le flag est cachÃ© quelque part sur cette page...</p>
-        <button onclick="alert('Tu cherches au bon endroit ? ðŸ˜‰')">
+        <h1>🔐 Mini CTF</h1>
+        <p>Le flag est caché quelque part sur cette page...</p>
+        <button onclick="alert('Tu cherches au bon endroit ? 😉')">
             Chercher le flag
         </button>
     </div>
@@ -784,7 +784,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "Espace membre",
             "#22d3ee",
             """
-            <p>Connectez-vous pour accÃ©der Ã  votre espace personnel.</p>
+            <p>Connectez-vous pour accéder à votre espace personnel.</p>
 
             <form method="POST" action="/challenge6/login">
                 <label for="username">Nom d'utilisateur</label><br>
@@ -797,7 +797,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                        placeholder="Votre mot de passe" required>
                 <br><br>
 
-                <button type="submit">Se connecter â†’</button>
+                <button type="submit">Se connecter →</button>
             </form>
             """
         ))
@@ -828,7 +828,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         html = f"<h1>Welcome {username}</h1>"
         if "<script>" in html.lower():
             html += "<hr><b>FLAG{xss_cookie_tampering}</b>"
-        html += "<p><a href='/'>Retour Ã  l'accueil</a></p>"
+        html += "<p><a href='/'>Retour à l'accueil</a></p>"
         self.send_html(page("Mon espace", "#22d3ee", html))
 
     def challenge7_post(self):
@@ -868,7 +868,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         <p>Recherchez un utilisateur dans l'annuaire interne.</p>
 
         <form method="POST" action="/challenge7">
-            <label for="name">Nom Ã  rechercher</label><br>
+            <label for="name">Nom à rechercher</label><br>
             <input id="name" name="name" value="alice"
                    placeholder="Rechercher un utilisateur" required>
             <button type="submit">Rechercher</button>
@@ -1027,7 +1027,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "Messagerie interne",
             "#a78bfa",
             """
-            <p>Identifiez-vous pour accÃ©der Ã  la messagerie.</p>
+            <p>Identifiez-vous pour accéder à la messagerie.</p>
 
             <form method="POST" action="/demo1/login">
                 <label for="username">Nom d'utilisateur</label><br>
@@ -1035,7 +1035,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                        placeholder="Votre nom" required>
                 <br><br>
 
-                <button type="submit">AccÃ©der Ã  la messagerie â†’</button>
+                <button type="submit">Accéder à la messagerie →</button>
             </form>
             """
         ))
@@ -1043,7 +1043,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     # <html>
     # <body style="font-family: monospace">
 
-    # <h1>DÃ©monstration 1 - CSRF</h1>
+    # <h1>Démonstration 1 - CSRF</h1>
 
     # <form method="POST" action="/demo1/login">
     #     Nom utilisateur :
@@ -1101,7 +1101,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     </form>
 
     <hr>
-    Utilisateur connectÃ© :
+    Utilisateur connecté :
     {user}
     """
 
@@ -1212,7 +1212,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             }
         </style>
 
-        <p>Interface de test des requÃªtes POST via le proxy HTTP.</p>
+        <p>Interface de test des requêtes POST via le proxy HTTP.</p>
 
         <div class="forms">
 
@@ -1239,7 +1239,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 <p>Rechercher un compte dans l'annuaire.</p>
                 <form method="POST"
                       action="http://localhost:8000/proxy?path=%2Fchallenge7">
-                    <label>Nom Ã  rechercher</label>
+                    <label>Nom à rechercher</label>
                     <input name="name" value="alice" required>
 
                     <button type="submit">Rechercher</button>
@@ -1249,7 +1249,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             <section class="form-card">
                 <span class="method">POST /demo1/login</span>
                 <h2>Connexion messagerie</h2>
-                <p>AccÃ©der Ã  la messagerie interne.</p>
+                <p>Accéder à la messagerie interne.</p>
                 <form method="POST"
                       action="http://localhost:8000/proxy?path=%2Fdemo1%2Flogin">
                     <label>Nom d'utilisateur</label>
