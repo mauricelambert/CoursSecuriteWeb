@@ -619,6 +619,166 @@ HTML_FLAG1 = """<!DOCTYPE html>
     </body>
 </html>""".encode("utf-8")
 
+HTML_HTTP0_9 = page("Old protocol", "#00ff00", "<pre><code>FLAG{0ld_9rotocol}</code></pre>").encode("utf-8")
+
+HTML_PROXY_INTERFACE = page("Client POST du proxy", "#22d3ee", """<style>
+            .forms {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 20px;
+            }
+            .form-card {
+                background: #111c30;
+                border: 1px solid #263650;
+                border-radius: 14px;
+                padding: 24px;
+            }
+            .form-card h2 {
+                font-size: 18px;
+                margin-top: 0;
+            }
+            .form-card p {
+                font-size: 13px;
+                color: #94a3b8;
+            }
+            .form-card input {
+                width: 100%;
+                margin-bottom: 12px;
+            }
+            .form-card button {
+                width: 100%;
+            }
+            .method {
+                color: #22d3ee;
+                font-size: 11px;
+                letter-spacing: 2px;
+                font-weight: bold;
+            }
+        </style>
+
+        <p>Interface de test des requêtes POST via le proxy HTTP.</p>
+
+        <div class="forms">
+
+            <section class="form-card">
+                <span class="method">POST /challenge6/login</span>
+                <h2>Connexion</h2>
+                <p>Authentification de l'espace membre.</p>
+                <form method="POST"
+                      action="http://localhost:8000/proxy?path=%2Fchallenge6%2Flogin">
+                    <label>Nom d'utilisateur</label>
+                    <input name="username" value="admin" required>
+
+                    <label>Mot de passe</label>
+                    <input name="password" type="password"
+                           placeholder="Mot de passe" required>
+
+                    <button type="submit">Se connecter</button>
+                </form>
+            </section>
+
+            <section class="form-card">
+                <span class="method">POST /challenge7</span>
+                <h2>Recherche utilisateur</h2>
+                <p>Rechercher un compte dans l'annuaire.</p>
+                <form method="POST"
+                      action="http://localhost:8000/proxy?path=%2Fchallenge7">
+                    <label>Nom à rechercher</label>
+                    <input name="name" value="alice" required>
+
+                    <button type="submit">Rechercher</button>
+                </form>
+            </section>
+
+            <section class="form-card">
+                <span class="method">POST /demo1/login</span>
+                <h2>Connexion messagerie</h2>
+                <p>Accéder à la messagerie interne.</p>
+                <form method="POST"
+                      action="http://localhost:8000/proxy?path=%2Fdemo1%2Flogin">
+                    <label>Nom d'utilisateur</label>
+                    <input name="username" value="student" required>
+
+                    <button type="submit">Entrer</button>
+                </form>
+            </section>
+
+            <section class="form-card">
+                <span class="method">POST /demo1/send</span>
+                <h2>Envoyer un message</h2>
+                <p>Publier un message dans la messagerie.</p>
+                <form method="POST"
+                      action="http://localhost:8000/proxy?path=%2Fdemo1%2Fsend">
+                    <label>Message</label>
+                    <input name="message" placeholder="Votre message" required>
+
+                    <button type="submit">Envoyer le message</button>
+                </form>
+            </section>
+
+        </div>""").encode("utf-8")
+
+HTML_MESSAGES = page(
+    "Messagerie interne",
+    "#a78bfa",
+    """<p>Identifiez-vous pour accéder à la messagerie.</p>
+
+    <form method="POST" action="/demo1/login">
+        <label for="username">Nom d'utilisateur</label><br>
+        <input id="username" name="username"
+               placeholder="Votre nom" required>
+        <br><br>
+
+        <button type="submit">Accéder à la messagerie →</button>
+    </form>""").encode("utf-8")
+
+HTML_CHALLENGE3 = page("Challenge 3", "#00ff00", "Look at the HTTP data").encode("utf-8")
+
+HTML_CHALLENGE4_FLAG = page("Challenge 4", "#00ff00", "FLAG{custom_http_method}").encode("utf-8")
+
+HTML_CHALLENGE5_LOGIN = page(
+            "Login page", "#22d3ee", """<form method="POST" action="/challenge5.3">
+        <label for="username">Username:</label><input name="username" type="text"><br><br>
+        <label for="password">Password:</label><input name="password" type="password"><br><br>
+        <input type="submit">
+    </form>""").encode("utf-8")
+
+HTML_CHALLENGE6 = page(
+            "Espace membre",
+            "#22d3ee",
+            """<p>Connectez-vous pour accéder à votre espace personnel.</p>
+
+            <form method="POST" action="/challenge6/login">
+                <label for="username">Nom d'utilisateur</label><br>
+                <input id="username" name="username"
+                       placeholder="Votre identifiant" required>
+                <br><br>
+
+                <label for="password">Mot de passe</label><br>
+                <input id="password" name="password" type="password"
+                       placeholder="Votre mot de passe" required>
+                <br><br>
+
+                <button type="submit">Se connecter →</button>
+            </form>""").encode("utf-8")
+
+HTML_CSRF_CACHE_DECEPTION = """<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title></title>
+    </head>
+    <body>
+        <form action="http://127.0.0.1:8080/" method="POST">
+            <input type="submit" id="exploit">
+        </form>
+        <script>
+            document.getElementById("exploit").click();
+        </script>
+    </body>
+</html>""".encode("utf-8")
+
 references = {
     "9": "FLAG{IDOR_simulation}"
 }
@@ -662,32 +822,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_html(HTML_CHALLENGE2_FAIL)
 
     def challenge3(self):
-        page_content = page(
-            "Challenge 3",
-            "#00ff00",
-            "Look at the HTTP data"
-        ).encode("utf-8")
-        self.content_length = len(page_content)
-
+        self.content_length = len(HTML_CHALLENGE3)
         self.send_response(200)
         self.send_header("Content-type", "text/html; charset=utf-8")
         self.send_header("X-Flag", "FLAG{hidden_in_http_headers}")
         self.end_headers()
-
-        self.wfile.write(page_content)
+        self.wfile.write(HTML_CHALLENGE3)
 
     def challenge4(self):
         host = self.headers.get("Host")
         if host == "flag.local":
-            self.send_html(
-                page("Challenge 4", "#00ff00", "FLAG{custom_http_method}")
-            )
+            self.send_html(HTML_CHALLENGE4_FLAG)
         else:
             self.send_html(HTML_CHALLENGE4_FAIL)
 
     def challenge5(self):
         auth = self.headers.get("Authorization")
-        expected = "Basic " + base64.b64encode(b"admin:noodlegirl").decode()
+        expected = "Basic " + base64.b64encode(b"admin:love4ever").decode()
         if auth == expected:
             self.send_html(HTML_CHALLENGE5_OK)
         else:
@@ -705,7 +856,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         password = data.get("password", [""])[0]
         if username != "marie":
             self.send_html(HTML_CHALLENGE5_1_USERNAME_FAIL)
-        elif password != "noodleboy":
+        elif password != "loveforever":
             self.send_html(HTML_CHALLENGE5_1_PASSWORD_FAIL)
         else:
             self.send_html(HTML_CHALLENGE5_1_OK)
@@ -714,23 +865,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", 0))
         data = parse_qs(self.rfile.read(length).decode("utf-8"))
         username = data.get("username", [""])[0]
-        if username != "lucas":
+        if username != "stephan":
             self.send_html(HTML_CHALLENGE5_2_FAIL)
             return
         password = data.get("password", [""])[0]
-        if pbkdf2_hmac("sha256", password.encode(), b'SuperS4lT', 2000000).hex() != "673167a00cf1beffbb6a7e01ab9c464589d124789f506b6843fa38ac7213affb":
+        if pbkdf2_hmac("sha256", password.encode(), b'SuperS4lT', 1000000).hex() != "1ef641365a2a8e083e1d4e77dc29ba1e1f8be075a42ffb06e3665312f9bef3df":
             self.send_html(HTML_CHALLENGE5_2_FAIL)
             return
         self.send_html(HTML_CHALLENGE5_2_OK)
-
-    def challenge5_3(self):
-            self.send_html(page(
-            "Login page",
-            "#22d3ee","""<form method="POST" action="/challenge5.3">
-        <label for="username">Username:</label><input name="username" type="text"><br><br>
-        <label for="password">Password:</label><input name="password" type="password"><br><br>
-        <input type="submit">
-    </form>"""))
 
     def challenge5_3_post(self):
         length = int(self.headers.get("Content-Length", 0))
@@ -779,28 +921,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_response(403)
             self.end_headers()
 
-    def challenge6(self):
-        self.send_html(page(
-            "Espace membre",
-            "#22d3ee",
-            """
-            <p>Connectez-vous pour accéder à votre espace personnel.</p>
-
-            <form method="POST" action="/challenge6/login">
-                <label for="username">Nom d'utilisateur</label><br>
-                <input id="username" name="username"
-                       placeholder="Votre identifiant" required>
-                <br><br>
-
-                <label for="password">Mot de passe</label><br>
-                <input id="password" name="password" type="password"
-                       placeholder="Votre mot de passe" required>
-                <br><br>
-
-                <button type="submit">Se connecter →</button>
-            </form>
-            """
-        ))
 #         self.send_html(b"""
 # <h1>Challenge 6</h1>
 
@@ -841,7 +961,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.challenge7("<h2>Invalid filter</h2>")
 
         query = (
-            "SELECT username,password FROM users WHERE username LIKE"
+            "SELECT * FROM users WHERE username LIKE"
             f" '%{name}%';"
         )
 
@@ -864,8 +984,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.challenge7(output)
 
     def challenge7(self, output=""):
-        html = f"""
-        <p>Recherchez un utilisateur dans l'annuaire interne.</p>
+        html = f"""<p>Recherchez un utilisateur dans l'annuaire interne.</p>
 
         <form method="POST" action="/challenge7">
             <label for="name">Nom à rechercher</label><br>
@@ -876,8 +995,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         <hr style="border-color:#263650;margin:28px 0">
 
-        {output}
-        """
+        {output}"""
 
         self.send_html(page("Annuaire interne", "#22d3ee", html))
         # html = f"""
@@ -1023,22 +1141,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.reset_counter[username] = 0
 
     def demo1(self):
-        self.send_html(page(
-            "Messagerie interne",
-            "#a78bfa",
-            """
-            <p>Identifiez-vous pour accéder à la messagerie.</p>
-
-            <form method="POST" action="/demo1/login">
-                <label for="username">Nom d'utilisateur</label><br>
-                <input id="username" name="username"
-                       placeholder="Votre nom" required>
-                <br><br>
-
-                <button type="submit">Accéder à la messagerie →</button>
-            </form>
-            """
-        ))
+        self.send_html(HTML_MESSAGES)
     #     self.send_html("""
     # <html>
     # <body style="font-family: monospace">
@@ -1125,7 +1228,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
-        if path == "/flag1":
+        if self.request_version == "HTTP/0.9":
+            self.send_html(HTML_HTTP0_9)
+        elif path == "/flag1":
             self.send_html(HTML_FLAG1)
         elif path == "/challenge1":
             self.challenge1()
@@ -1136,9 +1241,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif path == "/challenge5":
             self.challenge5()
         elif path == "/challenge5.3":
-            self.challenge5_3()
+            self.send_html(HTML_CHALLENGE5_LOGIN)
         elif path == "/challenge6":
-            self.challenge6()
+            self.send_html(HTML_CHALLENGE6)
         elif path == "/challenge6/home":
             self.challenge6_home()
         elif path == "/challenge7":
@@ -1152,7 +1257,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif path == "/challenge10/reset":
             self.send_html(HTML_CHALLENGE8_RESET)
         elif path == "/proxy-interface":
-            self.proxy_interface()
+            self.send_html(HTML_PROXY_INTERFACE)
+        elif path == "/csrf_cache_deception.html":
+            self.send_html(HTML_CSRF_CACHE_DECEPTION)
         elif path.startswith("/challenge"):
             self.send_html(f"<html><head></head><body><h1>{references.get(path[10:], 'NOT A FLAG')}</h1></body></html>")
         elif path == "/demo1":
@@ -1173,109 +1280,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         HOST = unquote(self.headers.get("Host", "localhost"))
         if path:
             POST_404_PATH[path] = HOST
-        return HOST
-
-    def proxy_interface(self):
-        content = """
-        <style>
-            .forms {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-                gap: 20px;
-            }
-            .form-card {
-                background: #111c30;
-                border: 1px solid #263650;
-                border-radius: 14px;
-                padding: 24px;
-            }
-            .form-card h2 {
-                font-size: 18px;
-                margin-top: 0;
-            }
-            .form-card p {
-                font-size: 13px;
-                color: #94a3b8;
-            }
-            .form-card input {
-                width: 100%;
-                margin-bottom: 12px;
-            }
-            .form-card button {
-                width: 100%;
-            }
-            .method {
-                color: #22d3ee;
-                font-size: 11px;
-                letter-spacing: 2px;
-                font-weight: bold;
-            }
-        </style>
-
-        <p>Interface de test des requêtes POST via le proxy HTTP.</p>
-
-        <div class="forms">
-
-            <section class="form-card">
-                <span class="method">POST /challenge6/login</span>
-                <h2>Connexion</h2>
-                <p>Authentification de l'espace membre.</p>
-                <form method="POST"
-                      action="http://localhost:8000/proxy?path=%2Fchallenge6%2Flogin">
-                    <label>Nom d'utilisateur</label>
-                    <input name="username" value="admin" required>
-
-                    <label>Mot de passe</label>
-                    <input name="password" type="password"
-                           placeholder="Mot de passe" required>
-
-                    <button type="submit">Se connecter</button>
-                </form>
-            </section>
-
-            <section class="form-card">
-                <span class="method">POST /challenge7</span>
-                <h2>Recherche utilisateur</h2>
-                <p>Rechercher un compte dans l'annuaire.</p>
-                <form method="POST"
-                      action="http://localhost:8000/proxy?path=%2Fchallenge7">
-                    <label>Nom à rechercher</label>
-                    <input name="name" value="alice" required>
-
-                    <button type="submit">Rechercher</button>
-                </form>
-            </section>
-
-            <section class="form-card">
-                <span class="method">POST /demo1/login</span>
-                <h2>Connexion messagerie</h2>
-                <p>Accéder à la messagerie interne.</p>
-                <form method="POST"
-                      action="http://localhost:8000/proxy?path=%2Fdemo1%2Flogin">
-                    <label>Nom d'utilisateur</label>
-                    <input name="username" value="student" required>
-
-                    <button type="submit">Entrer</button>
-                </form>
-            </section>
-
-            <section class="form-card">
-                <span class="method">POST /demo1/send</span>
-                <h2>Envoyer un message</h2>
-                <p>Publier un message dans la messagerie.</p>
-                <form method="POST"
-                      action="http://localhost:8000/proxy?path=%2Fdemo1%2Fsend">
-                    <label>Message</label>
-                    <input name="message" placeholder="Votre message" required>
-
-                    <button type="submit">Envoyer le message</button>
-                </form>
-            </section>
-
-        </div>
-        """
-
-        self.send_html(page("Client POST du proxy", "#22d3ee", content))
+        return HOST        
 
     def do_POST(self):
         path = urlparse(self.path).path
