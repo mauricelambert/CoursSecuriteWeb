@@ -377,7 +377,7 @@ footer {
   <div class="subtitle">Challenges — Fonctionnement et sécurité du Web</div>
   <div class="header-line"></div>
   <div class="header-meta">
-    <div class="chip"><span>13</span> CHALLENGES</div>
+    <div class="chip"><span>17</span> CHALLENGES</div>
     <div class="chip"><span>HTTP</span> PROTOCOL</div>
     <div class="chip"><span>WEB</span> SECURITY</div>
     <div class="chip">LAB SESSION</div>
@@ -456,7 +456,7 @@ document.getElementById("flag").textContent = flag;
     <span class="number">04</span>
     <h2>Challenge 4</h2>
   </div>
-  <p>Ouvrez le chemin (<em>path</em>) <code>/challenge1</code> sur le nom d'hôte (<em>hostname</em>) <code>localhost</code> avec le port <code>8000</code>.</p>
+  <p>Ouvrez le chemin (<em>path</em>) <code>/challenge1</code> sur le nom d'hôte (<em>hostname</em>) <code>localhost</code> avec le port <code>8080</code>.</p>
 </section>
 
 <section class="exercise">
@@ -466,7 +466,7 @@ document.getElementById("flag").textContent = flag;
   </div>
   <p>Votre ami vous a fourni une URL avec authentification pour accéder à une donnée secrète. Malheureusement il a dû se tromper dans l'URL car les données d'authentification ne semblent pas arriver jusqu'au serveur... En comprenant le fonctionnement du protocole HTTP et l'interprétation de l'URL corrigez l'erreur.</p>
   <blockquote>L'identifiant et le mot de passe sont corrects, le chemin, le protocole ainsi que le nom du serveur et le port sont également corrects.</blockquote>
-  <p>Voici l'URL: <span class="url">http://localhost:8080/#admin:pass</span></p>
+  <p>Voici l'URL: <span class="url">http://localhost:8080/challenge2#admin:pass</span></p>
 </section>
 
 <section class="exercise">
@@ -485,7 +485,7 @@ document.getElementById("flag").textContent = flag;
   <p>Et lorsque le serveur HTTP est non conforme ? Serez-vous capable de requêter le serveur sur la page <code>/challenge4</code> avec la méthode <code>FLAG</code> et le <em>Host</em> à <code>flag.local</code> ?</p>
 </section>
 
-<div class="section-title">// First Exploits — 08 to 10</div>
+<div class="section-title">// First Exploits — 08 to 12</div>
 
 <section class="exercise">
   <div class="exercise-heading">
@@ -514,17 +514,18 @@ document.getElementById("flag").textContent = flag;
     <h2>Challenge 10</h2>
   </div>
   <p>Dans le <code>/challenge7</code>, trouvez le mot de passe de l'utilisateur caché.</p>
-  <blockquote>Vous pourrez trouver facilement un nouveau niveau pour le challenge 5.</blockquote>
+  <blockquote>
+    Vous pourrez trouver facilement un nouveau niveau pour le challenge 5.<br>
+    Vous avez 3 flags écrits en clair dans la base de données. Ne vous arrêtez pas à un seul flag.
+  </blockquote>
 </section>
-
-<div class="section-title">// Advanced Web Attacks — 11 to 12</div>
 
 <section class="exercise">
   <div class="exercise-heading">
     <span class="number">11</span>
     <h2>Challenge 11</h2>
   </div>
-  <p>Exploitez les XSS dans les pages d'erreur 404 en GET et en POST. Dans un premier temps cherchez la vulnérabilité et dans un deuxième temps trouvez comment les exploiter.</p>
+  <p>Vous avez résolu les challenges de 1 à 10 sur les chemins (<em>path</em>) <code>/challenge1</code>, <code>/challenge2</code>, ..., <code>/challenge7</code>. Êtes-vous sûr qu'il n'en existe pas d'autres ?</p>
 </section>
 
 <section class="exercise">
@@ -532,23 +533,58 @@ document.getElementById("flag").textContent = flag;
     <span class="number">12</span>
     <h2>Challenge 12</h2>
   </div>
-  <p>Sur la page <code>/challenge7</code> vous avez trouvé des injections, êtes-vous sûr de les avoir toutes trouvées ? Et êtes-vous sûr de les avoir exploitées ? Vous aurez besoin d'utiliser le proxy.</p>
-  <blockquote>L'exploit n'est pas très stable vous aurez probablement besoin de redémarrer le service.</blockquote>
+  <p>Il y a une page de messagerie sur le serveur. Elle contient plusieurs vulnérabilités, peut-être pourriez-vous la contraindre à envoyer un message contenant un exploit vous permettant de détourner sa session.</p>
+  <blockquote>Dans ce challenge vous utilisez deux vulnérabilités pour remplir votre objectif.</blockquote>
 </section>
 
-<div class="section-title">// For Fun — 13</div>
+<div class="section-title">// Advanced Web Attacks — 13 to 14</div>
 
 <section class="exercise">
   <div class="exercise-heading">
     <span class="number">13</span>
     <h2>Challenge 13</h2>
   </div>
+  <p>Exploitez les XSS dans les pages d'erreur 404 en GET et en POST. Dans un premier temps cherchez la vulnérabilité et dans un deuxième temps trouvez comment les exploiter.</p>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">14</span>
+    <h2>Challenge 14</h2>
+  </div>
+  <p>Sur la page <code>/challenge7</code> vous avez trouvé des injections, êtes-vous sûr de les avoir toutes trouvées ? Et êtes-vous sûr de les avoir exploitées ? Vous aurez besoin d'utiliser le proxy.</p>
+  <blockquote>L'exploit n'est pas très stable vous aurez probablement besoin de redémarrer le service.</blockquote>
+</section>
+
+<div class="section-title">// Pentest — 15 to 16</div>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">15</span>
+    <h2>Challenge 15</h2>
+  </div>
   <p>Sur la page du tableau de bord (<em>dashboard</em>), arriverez-vous à être <code>root</code> ?</p>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">16</span>
+    <h2>Challenge 16</h2>
+  </div>
+  <p>Maintenant que vous êtes <code>root</code> pouvez-vous prendre le <em>contrôle total du compte</em> (contrôler le mot de passe) ?</p>
+</section>
+
+<section class="exercise">
+  <div class="exercise-heading">
+    <span class="number">17</span>
+    <h2>Challenge 17</h2>
+  </div>
+  <p>Vous êtes <code>root</code> en lecture seule (<em>read-only</em>), arriverez-vous à passer <em>full</em> <code>admin</code> (vous authentifiez en tant qu'<code>admin</code>) ?</p>
 </section>
 
 <footer>
   <span>WEB SECURITY LAB</span>
-  <span>END OF CHALLENGES // 13</span>
+  <span>END OF CHALLENGES // 17</span>
 </footer>
 
 </div>

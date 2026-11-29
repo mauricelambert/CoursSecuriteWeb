@@ -48,7 +48,7 @@ document.getElementById("flag").textContent = flag;
 
 ## Challenge 4
 
-Ouvrez le chemin (*path*) `/challenge1` sur le nom d'hôte (*hostname*) `localhost` avec le port `8000`.
+Ouvrez le chemin (*path*) `/challenge1` sur le nom d'hôte (*hostname*) `localhost` avec le port `8080`.
 
 ## Challenge 5
 
@@ -56,7 +56,7 @@ Votre ami vous a fourni une URL avec authentification pour accéder à une donn�
 
 > L'identifiant et le mot de passe sont corrects, le chemin, le protocole ainsi que le nom du serveur et le port sont également corrects.
 
-Voici l'URL: http://localhost:8080/#admin:pass
+Voici l'URL: http://localhost:8080/challenge2#admin:pass
 
 ## Challenge 6
 
@@ -83,18 +83,37 @@ Après le premier niveau, vous pouvez continuer le challenge avec les niveaux su
 
 Dans le `/challenge7`, trouvez le mot de passe de l'utilisateur caché.
 
-> Vous pourrez trouver facilement un nouveau niveau pour le challenge 5.
+> Vous pourrez trouver facilement un nouveau niveau pour le challenge 5.  
+> Vous avez 3 flags écrits en clair dans la base de données. Ne vous arrêtez pas à un seul flag.
 
 ## Challenge 11
 
-Exploitez les XSS dans les pages d'erreur 404 en GET et en POST. Dans un premier temps cherchez la vulnérabilité et dans un deuxième temps trouvez comment les exploiter.
+Vous avez résolu les challenges de 1 à 10 sur les chemins (*path*) `/challenge1`, `/challenge2`, ..., `/challenge7`. Êtes-vous sûr qu'il n'en existe pas d'autres ?
 
 ## Challenge 12
+
+Il y a une page de messagerie sur le serveur. Elle contient plusieurs vulnérabilités, peut-être pourriez-vous la contraindre à envoyer un message contenant un exploit vous permettant de détourner sa session.
+
+> Dans ce challenge vous utilisez deux vulnérabilités pour remplir votre objectif.
+
+## Challenge 13
+
+Exploitez les XSS dans les pages d'erreur 404 en GET et en POST. Dans un premier temps cherchez la vulnérabilité et dans un deuxième temps trouvez comment les exploiter.
+
+## Challenge 14
 
 Sur la page `/challenge7` vous avez trouvé des injections, êtes-vous sûr de les avoir toutes trouvées ? Et êtes-vous sûr de les avoir exploitées ? Vous aurez besoin d'utiliser le proxy.
 
 > L'exploit n'est pas très stable vous aurez probablement besoin de redémarrer le service.
 
-## Challenge 13
+## Challenge 15
 
 Sur la page du tableau de bord (*dashboard*), arriverez-vous à être `root` ?
+
+## Challenge 16
+
+Maintenant que vous êtes `root` pouvez-vous prendre le *contrôle total du compte* (contrôler le mot de passe) ?
+
+## Challenge 17
+
+Vous êtes `root` en lecture seule (*read-only*), arriverez-vous à passer *full* `admin` (vous authentifiez en tant qu'`admin`) ?

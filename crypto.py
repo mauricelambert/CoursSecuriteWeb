@@ -54,5 +54,11 @@ s.close()
 key = bytes([cookie1[4+i] ^ x for i, x in enumerate(b'test')])
 encrypt = bytes([key[i] ^ x for i, x in enumerate(b'root')])
 cookie3 = urlsafe_b64encode(cookie1[:4] + encrypt).decode()
-
 print(urlopen(Request("http://localhost:8080/challenge10/dashboard", headers={"Cookie": "session=" + cookie3})).read().decode())
+print("root session=" + cookie3)
+
+key = bytes([cookie2[4+i] ^ x for i, x in enumerate(b'testtest')])
+encrypt = bytes([key[i] ^ x for i, x in enumerate(b'admin')])
+cookie3 = urlsafe_b64encode(cookie1[:4] + encrypt).decode()
+urlopen(Request("http://localhost:8080/challenge10/dashboard", headers={"Cookie": "session=" + cookie3})).read().decode()
+print("admin session=" + cookie3)
