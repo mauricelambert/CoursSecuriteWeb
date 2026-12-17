@@ -1,0 +1,106 @@
+1. Rappel des fondamentaux et définition du périmètre (1 journée)
+    - Rappels des bases de la sécurité Web.
+        - HTTP
+        - HTML, CSS, Javascript
+        - Serveur
+        - Client
+    - Types de vulnérabilités
+        - Injection
+        - Configuration
+        - "Par défaut" ou par manque de protection (ex: CSRF, IDOR)
+        - Technologies
+        - Runtime
+        - Protocolaires
+        - Utilisateurs (ex: Clickjacking, password reuse)
+    - OWASP Top Ten
+    - Architecture web
+    - Hardening
+        - Serveur
+        - Client (CIS + plugins)
+    - Ouverture du périmètre d'attaque
+        - IPv6
+        - WebRTC
+        - Extensions/plugins
+        - Réseau local
+        - MITM / Downgrade HTTP
+        - Supply chain
+2. Rappel des vulnérabilités Web courantes (1 journée)
+    - Injections.
+        - SQLi, XSS, SSTI, command injection, GraphQL injection, CSV Injection, JSON injection, XML injection, ...
+        - HTTP Response Splitting
+        - Server-Side Request Forgery (SSRF) et Open Redirect.
+    - Path traversal & Insecure Direct Object Reference (IDOR).
+    - Upload
+    - Cross-Site Request Forgery (CSRF).
+    - Désérialisation.
+        - Avec ou sans OpCode
+    - XML External Entity (XXE).
+    - Cross-Origin Resource Sharing (CORS).
+    - IP spoofing
+    - Clickjacking.
+3. Vulnérabilités Web avancées (1 journée)
+    - Type Juggling.
+    - Session Fixation.
+    - Web Cache Deception.
+    - HTTP Request Smuggling.
+    - Cryptographie et attaques sur les mécanismes de session (JWT).
+    - Prototype Pollution (via WebSocket).
+    - Race Conditions.
+    - Self-XSS.
+    - Supply chain & Deployment.
+4. Méthodologie de test d'intrusion Web (1 journée)
+    - Déroulement d'un test d'intrusion Web.
+    - Méthodologie basée sur l'OWASP Web Security Testing Guide.
+    - Techniques d'exploitation.
+         - Response-based (In-band, Blind) / Out-of-band
+             - Timed
+             - Operation
+             - Error based
+             - Boolean
+         - Reflection
+         - Second order / Stored
+         - ...
+    - Chaînage de vulnérabilités (Exploit Chaining).
+         - XSS/CSRF
+         - XSS/IDOR
+         - XSS/Account Takeover
+         - SSRF/authentication bypass -> vuln
+         - LFI/phpinfo -> RCE (via upload php)
+         - HTTP Request Smuggling/XSS
+         - CRLF Injection/Cache Poisoning
+         - Path traversal/CGI
+         - DNS Rebinding/SSRF
+    - Post exploitation
+         - Client
+         - Serveur
+         - BDD
+         - Primitives
+             - Lecture
+             - Ecriture
+             - Execution
+    - Spécificité des technologies
+         - Java (XXE)
+         - PHP (filters, LFI)
+         - Frameworks et Go librairie standard (SSTI)
+         - PHP & NodeJS (`==` -> Type Juggling)
+    - Outils
+         - Automatisés (peu utilisé, pas toujours efficaces et parfois dangereux)
+             - Nikto/Wapiti/nuclei/Skipfish/Arachni/WhatWeb
+             - WPScan
+             - SQLmap
+             - Commix
+         - Manuel (très utilisé)
+             - BurpSuite
+             - ZAP Proxy
+         - Développement (utilisé pour des types d'exploitation précis)
+             - Python
+    - Mauvaises pratiques de pentest
+         - Payload de SQL injection qui casse le site client
+5. Contournement des mécanismes de sécurité (1 journée)
+    - Contournement des Web Application Firewalls (WAF).
+    - Contournement des politiques de sécurité Content Security Policy (CSP).
+    - Contournement des sanitizers.
+    - Contournement des types de fichiers (polymorphes)
+    - Contournement du MFA.
+6. Travaux pratiques – Exploitation d'une vulnérabilité 1-day (1 journée)
+7. Travaux pratiques – Recherche et exploitation d'une vulnérabilité 0-day et obtention de sa première CVE (1 journée) /!\ Tous les étudiants ne réussiront pas, ils apprendront tous, ils trouveront tous des éléments intéressants mais n'auront pas tous une CVE à la fin
